@@ -1,0 +1,40 @@
+'use strict';
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('url');
+const path=require('path');
+(async()=>{
+ const browser=await chromium.launch();
+ try {
+  const page=await browser.newPage({ viewport:{width:1440,height:900},acceptDownloads:true });
+  await page.goto(pathToFileURL(path.join(__dirname,'index.html')).href);
+  await page.locator('[data-view="ledger"]').click();
+  await page.locator('[data-ctx="EV-01"]').selectOption('Withdrawn');
+  await page.locator('[data-share="EV-02"]').uncheck();
+  await page.locator('[data-view="coaching"]').click();
+  await page.locator('#select-all').click();
+  assert.equal(await page.locator('[data-brief]').count(),0);
+  await page.locator('[data-view="ledger"]').click();
+  await page.locator('#reset-records').click();
+  await page.locator('[data-view="coaching"]').click();
+  await page.locator('#select-all').click();
+  assert.equal(await page.locator('[data-brief]:checked').count(),2);
+  const d=page.waitForEvent('download');await page.locator('#download-brief').click();assert.equal((await d).suggestedFilename(),'coaching-conversation-DEV-01.txt');
+  await page.locator('[data-view="plans"]').click();
+  await page.locator('[data-action="ACT-01"]').selectOption('Completed');
+  await page.locator('[name="title"]').fill('Fictional test practice');
+  await page.locator('[name="support"]').fill('Fictional practice time');
+  await page.locator('#new-action button[type="submit"]').click();
+  assert.equal(await page.locator('[data-action="ACT-10"]').count(),1);
+  await page.locator('[data-view="capacity"]').click();
+  await page.locator('[data-scenario="after"]').focus();
+  await page.keyboard.press('End');
+  assert((await page.locator('#content').innerText()).includes('Additional preparation effort'));
+  await page.locator('[data-view="pathways"]').click();
+  assert.equal(await page.locator('.matrix-table tbody tr').count(),6);
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('[data-view="overview"]').click();
+  assert(await page.locator('h1').isVisible());
+  console.log('PASS: interaction and mobile smoke tests');
+ } finally {await browser.close();}
+})().catch(err=>{console.error(err);process.exit(1)});
