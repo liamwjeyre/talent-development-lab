@@ -4,6 +4,20 @@
 
 An independent portfolio prototype by Liam Worthington-Eyre, demonstrating evidence-led people development, transparent coaching preparation, shared learning plans and the operational case for better preparation workflows.
 
+## Personal project case study
+
+[Read the full case study](https://liamwjeyre.github.io/talent-development-lab/case-study.html) · [Open the interactive prototype](https://liamwjeyre.github.io/talent-development-lab/)
+
+**Make contributions visible and development conversations meaningful.**
+
+- **Business problem:** Review preparation can become time-consuming and inconsistent when achievements and valuable non-metric work are spread across different systems. The risk is that people are recognised for what is easiest to measure, not necessarily what matters.
+- **Experience informing the design:** I currently lead a team of 10 and previously covered more than 30 colleagues across teams during periods without backfill. I have supported the development of approximately 20 colleagues who subsequently progressed or were promoted. At Shopify, I developed an evidence ledger for work outside core metrics and a competency/urgency matrix to improve preparation and development planning.
+- **Solution decision:** I chose a shared contextual evidence ledger, voluntary career exploration and human-led coaching preparation rather than automated employee assessments. Evidence can be clarified, shared or withdrawn. The prototype deliberately avoids ranking individuals, inferring readiness or making promotion recommendations.
+- **Enterprise implementation proposal:** Co-design a narrow development-conversation pilot with managers, specialists and appropriate HR/privacy stakeholders; define permitted and prohibited uses. Agree evidence ownership, correction, access, retention and review expectations; train supervisors on contextual, balanced conversations. Pilot shared records and coaching preparation with a voluntary cohort, gather feedback from both sides and revise the workflow before wider use.
+- **Success measures:** Review preparation time, Quality of evidence, Development follow-through, Employee experience.
+
+**Prototype evidence (not production results):** The demo includes six fictional learner profiles and 18 fictional evidence records. It creates a deterministic coaching brief from context-agreed shared records and allows preparation-capacity scenarios. My career progression experience is separate from the fictional demo; neither the lab nor the metrics make employment decisions.
+
 ## Explore the workspace
 
 - Overview of fictional evidence and shared learning activities (counts describe records, not people).
