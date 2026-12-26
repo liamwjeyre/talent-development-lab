@@ -61,3 +61,7 @@ node test-browser.js
 - `index.html` — deployable artifact.
 - `test.js` — core logic regression tests.
 - `test-browser.js` — optional interaction tests.
+
+## Visual assets
+
+Project-specific vector artwork, SVG navigation icons, favicons and social preview graphics are maintained in the central [portfolio assets directory](https://github.com/liamwjeyre/liamwjeyre.github.io/tree/main/assets). The published project uses the sibling <code>../assets/</code> path on GitHub Pages; for a fully offline visual preview, place that directory alongside the cloned project folder (the application logic remains independent of the artwork).
