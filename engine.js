@@ -43,16 +43,39 @@ const actions=[
 {id:'ACT-09',personId:'DEV-06',title:'Explain data assumptions in a mock report',skill:'Communication',owner:'Learner & mentor',target:'Week 3',support:'Fictional dataset and safe feedback session',state:'In progress'}];
 const actionStates=['Planned','In progress','Completed','Paused'];
 const clone=x=>JSON.parse(JSON.stringify(x));
-function evidenceFor(records,id,opts={}){return records.filter(e=>e.personId===id&&(!opts.category||opts.category==='All categories'||e.category===opts.category)&&(!opts.context||opts.context==='All context'||e.context===opts.context));}
-function setContext(e,context){if(e.context==='Withdrawn'&&context!=='Withdrawn')throw Error('Withdrawn record is closed in this session');if(!['Context agreed','Context needed','Withdrawn'].includes(context))throw Error('Invalid context');e.context=context;if(context==='Withdrawn')e.shared=false;return e;}
-function setShared(e,shared){if(shared&&e.context==='Withdrawn')throw Error('Withdrawn record must be reconstructed with consent; cannot re-share in demo');e.shared=!!shared;return e;}
+function evidenceFor(records,id,opts={}){return records.filter(e=>e.personId===id&&(!opts.category||opts.category==='All categories'||e.category===opts.category)&&(!opts.context||opts.context==='All context'||e.context===opts.context));
+}
+function setContext(e,context){if(e.context==='Withdrawn'&&context!=='Withdrawn')throw Error('Withdrawn record is closed in this session');
+  if(!['Context agreed','Context needed','Withdrawn'].includes(context))throw Error('Invalid context');
+  e.context=context;
+  if(context==='Withdrawn')e.shared=false;
+  return e;
+}
+function setShared(e,shared){if(shared&&e.context==='Withdrawn')throw Error('Withdrawn record must be reconstructed with consent; cannot re-share in demo');
+  e.shared=!!shared;
+  return e;
+}
 function eligibleEvidence(e){return e.shared&&e.context==='Context agreed';}
-function createPlan(actionInput,id){const {personId,title,skill,target,support,owner}=actionInput;const person=people.find(p=>p.id===personId);if(!person||typeof title!=='string'||!title.trim()||title.length>100||!skills.includes(skill)||!['Week 1','Week 2','Week 3','Week 4','Week 5','Week 6'].includes(target)||!['Learner & coach','Learner & mentor'].includes(owner)||typeof support!=='string'||!support.trim()||support.length>150)throw Error('Invalid fictional action');return {id,personId,title:title.trim(),skill,owner,target,support:support.trim(),state:'Planned'};}
+function createPlan(actionInput,id){const {personId,title,skill,target,support,owner}=actionInput;
+  const person=people.find(p=>p.id===personId);
+  if(!person||typeof title!=='string'||!title.trim()||title.length>100||!skills.includes(skill)||!['Week 1','Week 2','Week 3','Week 4','Week 5','Week 6'].includes(target)||!['Learner & coach','Learner & mentor'].includes(owner)||typeof support!=='string'||!support.trim()||support.length>150)throw Error('Invalid fictional action');
+  return {id,personId,title:title.trim(),skill,owner,target,support:support.trim(),state:'Planned'};
+}
 function updateAction(a,state){if(!actionStates.includes(state))throw Error('Invalid action state');a.state=state;return a;}
-function summary(ps,es,as){return {people:ps.length,evidence:es.length,shared:es.filter(eligibleEvidence).length,contextNeeded:es.filter(e=>e.shared&&e.context==='Context needed').length,actions:as.length,complete:as.filter(a=>a.state==='Completed').length,open:as.filter(a=>a.state!=='Completed').length,byCategory:categories.map(category=>({category,count:es.filter(e=>e.category===category&&eligibleEvidence(e)).length}))};}
-function coachBrief(person,records,plans,selectedIds){const chosen=records.filter(e=>e.personId===person.id&&eligibleEvidence(e)&&selectedIds.includes(e.id));const active=plans.filter(a=>a.personId===person.id);return {id:person.id,name:person.name,focus:person.interest,agenda:['Invite the learner to set the agenda and share their perspective.','Review agreed evidence and clarify context without drawing performance conclusions.','Discuss a voluntary practice opportunity and what support would help.','Agree next check-in and whether any records should be corrected or withdrawn.'],evidence:chosen.map(e=>({id:e.id,summary:e.summary,source:e.source,prompt:e.prompt})),actions:active.map(a=>({id:a.id,title:a.title,target:a.target,owner:a.owner,state:a.state,support:a.support})),limitations:'Fictional, template-generated discussion guide only. No scoring, ranking, inferred readiness, promotion or employment recommendation.'};}
+function summary(ps,es,as){return {people:ps.length,evidence:es.length,shared:es.filter(eligibleEvidence).length,contextNeeded:es.filter(e=>e.shared&&e.context==='Context needed').length,actions:as.length,complete:as.filter(a=>a.state==='Completed').length,open:as.filter(a=>a.state!=='Completed').length,byCategory:categories.map(category=>({category,count:es.filter(e=>e.category===category&&eligibleEvidence(e)).length}))};
+}
+function coachBrief(person,records,plans,selectedIds){const chosen=records.filter(e=>e.personId===person.id&&eligibleEvidence(e)&&selectedIds.includes(e.id));
+  const active=plans.filter(a=>a.personId===person.id);
+  return {id:person.id,name:person.name,focus:person.interest,agenda:['Invite the learner to set the agenda and share their perspective.','Review agreed evidence and clarify context without drawing performance conclusions.','Discuss a voluntary practice opportunity and what support would help.','Agree next check-in and whether any records should be corrected or withdrawn.'],evidence:chosen.map(e=>({id:e.id,summary:e.summary,source:e.source,prompt:e.prompt})),actions:active.map(a=>({id:a.id,title:a.title,target:a.target,owner:a.owner,state:a.state,support:a.support})),limitations:'Fictional, template-generated discussion guide only. No scoring, ranking, inferred readiness, promotion or employment recommendation.'};
+}
 function briefText(b){return ['DEVELOPMENT CONVERSATION — FICTIONAL SCENARIO',`${b.name} | ${b.id}`,`Self-selected focus: ${b.focus}`,'','AGENDA',...b.agenda.map((x,i)=>`${i+1}. ${x}`),'','CONTEXT-AGREED EVIDENCE (selected)',...(b.evidence.length?b.evidence.map(e=>`${e.id} · ${e.summary}\nSource: ${e.source}\nQuestion: ${e.prompt}`):['No context-agreed evidence selected. Ask the learner what they want to discuss.']),'','DEVELOPMENT ACTIONS',...(b.actions.length?b.actions.map(a=>`${a.id}: ${a.title} — ${a.state}; ${a.target}; ${a.owner}\nSupport: ${a.support}`):['No shared actions yet. Agree a voluntary next step.']),'',b.limitations].join('\n');}
-function csv(records){const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';return [['Evidence ID','Fictional person ID','Period','Category','Description','Source','Context status'],...records.filter(eligibleEvidence).map(e=>[e.id,e.personId,e.period,e.category,e.summary,e.source,e.context])].map(r=>r.map(quote).join(',')).join('\n');}
-function capacity(n,before,after){if(![n,before,after].every(x=>Number.isFinite(x)&&x>=0))throw Error('Invalid scenario');return {baseline:n*before/60,assisted:n*after/60,released:n*(before-after)/60};}
-const api={people,categories,skills,entries,pathways,actions,actionStates,clone,evidenceFor,setContext,setShared,eligibleEvidence,createPlan,updateAction,summary,coachBrief,briefText,csv,capacity};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Talent=api;
+function csv(records){const quote=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
+  return [['Evidence ID','Fictional person ID','Period','Category','Description','Source','Context status'],...records.filter(eligibleEvidence).map(e=>[e.id,e.personId,e.period,e.category,e.summary,e.source,e.context])].map(r=>r.map(quote).join(',')).join('\n');
+}
+function capacity(n,before,after){if(![n,before,after].every(x=>Number.isFinite(x)&&x>=0))throw Error('Invalid scenario');
+  return {baseline:n*before/60,assisted:n*after/60,released:n*(before-after)/60};
+}
+const api={people,categories,skills,entries,pathways,actions,actionStates,clone,evidenceFor,setContext,setShared,eligibleEvidence,createPlan,updateAction,summary,coachBrief,briefText,csv,capacity};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+else root.Talent=api;
 })(typeof window!=='undefined'?window:globalThis);
